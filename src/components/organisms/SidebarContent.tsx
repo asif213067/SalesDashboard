@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/atoms/Icon";
 import { SidebarNavItem } from "@/components/molecules/SidebarNavItem";
@@ -33,13 +34,20 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <div className="flex h-20 shrink-0 items-center gap-3 px-6">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-          <Icon name="chart" className="h-5 w-5 text-white" />
-        </span>
-        <span className="text-base font-semibold tracking-tight text-slate-900">
-          Superstore Sales
-        </span>
+      <div className="flex h-20 shrink-0 items-center px-3">
+        <Link
+          href="/"
+          aria-label="Superstore Sales home"
+          onClick={onNavigate}
+          className="flex min-w-0 items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+            <Icon name="chart" className="h-5 w-5 text-white" />
+          </span>
+          <span className="text-base font-semibold tracking-tight text-slate-900">
+            Superstore Sales
+          </span>
+        </Link>
       </div>
 
       <nav
