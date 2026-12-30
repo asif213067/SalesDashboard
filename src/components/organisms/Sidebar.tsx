@@ -1,86 +1,9 @@
-"use client";
-
-import { usePathname } from "next/navigation";
-import { Icon, type IconName } from "@/components/atoms/Icon";
-import { SidebarNavItem } from "@/components/molecules/SidebarNavItem";
-
-interface NavigationItem {
-  label: string;
-  href: string;
-  icon: IconName;
-  disabled?: boolean;
-}
-
-const workspaceNavigation: NavigationItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
-  { label: "Analytics", href: "/analytics", icon: "chart", disabled: true },
-  { label: "Reports", href: "/reports", icon: "report", disabled: true },
-];
-
-const settingsNavigation: NavigationItem[] = [
-  { label: "Settings", href: "/settings", icon: "settings", disabled: true },
-];
-
-const isActivePath = (pathname: string, href: string): boolean =>
-  pathname === href || pathname.startsWith(`${href}/`);
+import { SidebarContent } from "@/components/organisms/SidebarContent";
 
 export function Sidebar() {
-  const pathname = usePathname();
-
   return (
     <aside className="hidden h-full w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-      <div className="flex h-20 items-center gap-3 px-6">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-          <Icon name="chart" className="h-5 w-5 text-white" />
-        </span>
-        <span className="text-base font-semibold tracking-tight text-slate-900">
-          Superstore Sales
-        </span>
-      </div>
-
-      <nav
-        aria-label="Primary"
-        className="flex flex-1 flex-col justify-between gap-6 overflow-y-auto px-4 py-4"
-      >
-        <div>
-          <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Workspace
-          </p>
-          <ul className="flex flex-col gap-1">
-            {workspaceNavigation.map((item) => (
-              <li key={item.href}>
-                <SidebarNavItem
-                  label={item.label}
-                  href={item.href}
-                  icon={item.icon}
-                  disabled={item.disabled}
-                  active={
-                    !item.disabled && isActivePath(pathname, item.href)
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="border-t border-slate-100 pt-4">
-          <ul className="flex flex-col gap-1">
-            {settingsNavigation.map((item) => (
-              <li key={item.href}>
-                <SidebarNavItem
-                  label={item.label}
-                  href={item.href}
-                  icon={item.icon}
-                  disabled={item.disabled}
-                  active={
-                    !item.disabled && isActivePath(pathname, item.href)
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </nav>
+      <SidebarContent />
     </aside>
   );
 }

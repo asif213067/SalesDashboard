@@ -7,6 +7,7 @@ export interface SidebarNavItemProps {
   icon: IconName;
   active?: boolean;
   disabled?: boolean;
+  onClick?: () => void;
 }
 
 const baseClasses =
@@ -21,6 +22,7 @@ export function SidebarNavItem({
   icon,
   active = false,
   disabled = false,
+  onClick,
 }: SidebarNavItemProps) {
   const content = (
     <>
@@ -49,6 +51,7 @@ export function SidebarNavItem({
       href={href}
       className={classes}
       aria-current={active ? "page" : undefined}
+      onClick={onClick}
     >
       {content}
     </Link>
