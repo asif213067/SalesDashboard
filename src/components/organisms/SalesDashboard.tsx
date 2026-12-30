@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { Card } from "@/components/atoms/Card";
+import { ChartTypeSwitcher } from "@/components/molecules/ChartTypeSwitcher";
 import { StatCard } from "@/components/molecules/StatCard";
 import { YearSelector } from "@/components/molecules/YearSelector";
 import { SalesBarChart } from "@/components/organisms/SalesBarChart";
+import { SalesLineChart } from "@/components/organisms/SalesLineChart";
+import { SalesPieChart } from "@/components/organisms/SalesPieChart";
 import { salesByYear } from "@/data/sales";
 import { formatNumber, formatPercent } from "@/lib/format";
 import {
@@ -13,9 +16,10 @@ import {
   getGrowth,
   getTotal,
 } from "@/lib/sales";
-import type { MonthlySale, SalesYear } from "@/types/sales";
+import type { ChartType, MonthlySale, SalesYear } from "@/types/sales";
 
 const years: SalesYear[] = [2022, 2023, 2024];
+const chartTypeOptions: ChartType[] = ["bar", "line", "pie"];
 
 const previousYearByYear: Partial<Record<SalesYear, SalesYear>> = {
   2023: 2022,
@@ -24,6 +28,7 @@ const previousYearByYear: Partial<Record<SalesYear, SalesYear>> = {
 
 export function SalesDashboard() {
   const [selectedYear, setSelectedYear] = useState<SalesYear>(2024);
+  const [chartType, setChartType] = useState<ChartType>("bar");
   const selectedData = salesByYear[selectedYear];
   const previousYear = previousYearByYear[selectedYear];
   const previousData: MonthlySale[] | undefined = previousYear
@@ -37,6 +42,18 @@ export function SalesDashboard() {
   const growthHint = previousYear
     ? `vs ${previousYear}`
     : "No previous year";
+
+  const renderChart = () => {
+    if (chartType === "line") {
+      return <SalesLineChart data={selectedData} />;
+    }
+
+    if (chartType === "pie") {
+      return <SalesPieChart data={selectedData} />;
+    }
+
+    return <SalesBarChart data={selectedData} />;
+  };
 
   return (
     <div className="space-y-6">
@@ -68,8 +85,8 @@ export function SalesDashboard() {
       </section>
 
       <Card>
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
             <h2 className="text-lg font-semibold text-slate-900">
               Monthly Sales
             </h2>
@@ -77,13 +94,20 @@ export function SalesDashboard() {
               Sales performance for {selectedYear}
             </p>
           </div>
-          <YearSelector
-            years={years}
-            selected={selectedYear}
-            onChange={setSelectedYear}
-          />
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+            <ChartTypeSwitcher
+              options={chartTypeOptions}
+              selected={chartType}
+              onChange={setChartType}
+            />
+            <YearSelector
+              years={years}
+              selected={selectedYear}
+              onChange={setSelectedYear}
+            />
+          </div>
         </div>
-        <SalesBarChart data={selectedData} />
+        {renderChart()}
       </Card>
     </div>
   );
