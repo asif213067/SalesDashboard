@@ -6,3 +6,5 @@ export interface MonthlySale {
   month: string;
   sales: number;
 }
+
+export type SalesData = Record<SalesYear, MonthlySale[]>;
