@@ -32,3 +32,30 @@ export function getGrowth(
 
   return ((getTotal(current) - previousTotal) / previousTotal) * 100;
 }
+
+export function filterByThreshold(
+  data: MonthlySale[],
+  threshold: number | null,
+): MonthlySale[] {
+  if (threshold === null) {
+    return data;
+  }
+
+  return data.filter((item) => item.sales >= threshold);
+}
+
+export function parseThreshold(value: string): number | null {
+  const trimmed = value.trim();
+
+  if (trimmed === "") {
+    return null;
+  }
+
+  const parsed = Number(trimmed);
+
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return null;
+  }
+
+  return parsed;
+}

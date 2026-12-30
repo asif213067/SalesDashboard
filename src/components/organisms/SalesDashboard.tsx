@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/atoms/Button";
 import { Card } from "@/components/atoms/Card";
 import { Skeleton } from "@/components/atoms/Skeleton";
 import { ChartTypeSwitcher } from "@/components/molecules/ChartTypeSwitcher";
 import { ErrorState } from "@/components/molecules/ErrorState";
 import { StatCard } from "@/components/molecules/StatCard";
+import { ThresholdFilter } from "@/components/molecules/ThresholdFilter";
 import { YearSelector } from "@/components/molecules/YearSelector";
 import { SalesBarChart } from "@/components/organisms/SalesBarChart";
 import { SalesLineChart } from "@/components/organisms/SalesLineChart";
@@ -13,10 +15,12 @@ import { SalesPieChart } from "@/components/organisms/SalesPieChart";
 import { useSalesData } from "@/hooks/useSalesData";
 import { formatNumber, formatPercent } from "@/lib/format";
 import {
+  filterByThreshold,
   getAverage,
   getBestMonth,
   getGrowth,
   getTotal,
+  parseThreshold,
 } from "@/lib/sales";
 import type { ChartType, MonthlySale, SalesYear } from "@/types/sales";
 
@@ -65,6 +69,7 @@ function SalesDashboardSkeleton() {
 export function SalesDashboard() {
   const [selectedYear, setSelectedYear] = useState<SalesYear>(2024);
   const [chartType, setChartType] = useState<ChartType>("bar");
+  const [threshold, setThreshold] = useState("");
   const { data, status, refetch } = useSalesData();
 
   if (status === "loading") {
@@ -81,6 +86,11 @@ export function SalesDashboard() {
   }
 
   const selectedData = data[selectedYear];
+  const filteredData = filterByThreshold(
+    selectedData,
+    parseThreshold(threshold),
+  );
+  const visibleMonthCount = filteredData.length;
   const previousYear = previousYearByYear[selectedYear];
   const previousData: MonthlySale[] | undefined = previousYear
     ? data[previousYear]
@@ -96,14 +106,14 @@ export function SalesDashboard() {
 
   const renderChart = () => {
     if (chartType === "line") {
-      return <SalesLineChart data={selectedData} />;
+      return <SalesLineChart data={filteredData} />;
     }
 
     if (chartType === "pie") {
-      return <SalesPieChart data={selectedData} />;
+      return <SalesPieChart data={filteredData} />;
     }
 
-    return <SalesBarChart data={selectedData} />;
+    return <SalesBarChart data={filteredData} />;
   };
 
   return (
@@ -136,7 +146,7 @@ export function SalesDashboard() {
       </section>
 
       <Card>
-        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mb-3 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0">
             <h2 className="text-lg font-semibold text-slate-900">
               Monthly Sales
@@ -145,7 +155,7 @@ export function SalesDashboard() {
               Sales performance for {selectedYear}
             </p>
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex min-w-0 flex-wrap items-end gap-2 sm:gap-3">
             <ChartTypeSwitcher
               options={chartTypeOptions}
               selected={chartType}
@@ -156,9 +166,23 @@ export function SalesDashboard() {
               selected={selectedYear}
               onChange={setSelectedYear}
             />
+            <ThresholdFilter value={threshold} onChange={setThreshold} />
           </div>
         </div>
-        {renderChart()}
+        <p aria-live="polite" className="mb-6 text-sm text-slate-500">
+          Showing {visibleMonthCount} of {selectedData.length} months
+        </p>
+        {visibleMonthCount === 0 ? (
+          <div className="flex h-80 w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 text-center">
+            <p className="max-w-sm text-sm text-slate-500">
+              No months meet this minimum sales threshold. Try a lower value or
+              clear the filter.
+            </p>
+            <Button onClick={() => setThreshold("")}>Clear</Button>
+          </div>
+        ) : (
+          renderChart()
+        )}
       </Card>
     </div>
   );
